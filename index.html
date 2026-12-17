@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Finance — личные финансы</title>
+<style>
+:root{--bg:#10131c;--panel:#1b2231;--panel2:#222b3d;--line:#30394c;--text:#f5f7fb;--muted:#9ba6ba;--purple:#7565f5;--green:#4ade80;--red:#fb7185;--shadow:0 18px 50px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.sidebar{background:#151a26;border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;gap:34px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.4px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#897aff,#5747d8);display:grid;place-items:center;font-size:21px;box-shadow:0 8px 22px #7565f544}
+.nav{display:grid;gap:8px}.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:12px 14px;border-radius:11px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#292d48;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}
+.sidebar-note{margin-top:auto;border:1px solid var(--line);background:#1b2231;border-radius:15px;padding:15px;color:var(--muted);font-size:12px}.sidebar-note strong{display:block;color:#fff;font-size:14px;margin-bottom:5px}
+main{padding:30px clamp(18px,4vw,54px);max-width:1500px;width:100%;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:30px}.eyebrow{color:var(--muted);font-size:13px}.topbar h1{margin:3px 0 0;font-size:27px;letter-spacing:-.6px}.profile{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#39335f;color:#dcd7ff;font-weight:700}
+.page{display:none}.page.active{display:block}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}.balance{background:linear-gradient(125deg,#6254df,#4036a8);border:0;position:relative;overflow:hidden}.balance:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff24;border-radius:50%;right:-55px;top:-85px;box-shadow:0 0 0 25px #ffffff0a,0 0 0 50px #ffffff08}
+.card-label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}.balance .card-label{color:#e0ddff}.amount{font-size:30px;font-weight:750;letter-spacing:-1px;margin:13px 0 3px}.balance .amount{font-size:34px}.sub{font-size:12px;color:var(--muted)}.balance .sub{color:#d2ceff}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.green{color:var(--green)}.red{color:var(--red)}
+.grid-two{display:grid;grid-template-columns:1.4fr 1fr;gap:17px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.section-head h2{font-size:16px;margin:0}.muted{color:var(--muted)}.select{background:#171e2b;border:1px solid var(--line);border-radius:9px;color:#dce2ed;padding:8px 10px}
+.chart{height:225px;display:flex;align-items:end;gap:13px;padding:12px 4px 0}.bar-group{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:9px;min-width:0}.bars{height:180px;width:100%;display:flex;align-items:end;justify-content:center;gap:5px}.bar{width:min(22px,42%);border-radius:6px 6px 2px 2px;min-height:3px}.bar.in{background:linear-gradient(#58e99a,#279d68)}.bar.out{background:linear-gradient(#ff8ba0,#cf4965)}.bar-label{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:17px;font-size:12px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:6px}
+.donut-wrap{display:flex;align-items:center;gap:24px;min-height:190px}.donut{width:145px;height:145px;border-radius:50%;background:conic-gradient(var(--purple) 0 25%,#4ade80 25% 45%,#f59e0b 45% 65%,#fb7185 65% 82%,#64748b 82% 100%);position:relative;flex:none}.donut:after{content:"";position:absolute;inset:25px;border-radius:50%;background:var(--panel)}.donut-center{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center;font-size:12px;color:var(--muted)}.donut-center strong{font-size:17px;color:white}
+.category-list{display:grid;gap:11px;flex:1;min-width:0}.cat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.cat-name{display:flex;align-items:center;gap:8px;color:#d9dfeb}.cat-dot{width:8px;height:8px;border-radius:3px;flex:none}
+.transactions{margin-top:17px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:550px}th{text-align:left;color:var(--muted);font-size:11px;font-weight:600;padding:11px 8px;border-bottom:1px solid var(--line)}td{padding:14px 8px;border-bottom:1px solid #2a3344;font-size:13px}tr:last-child td{border-bottom:0}.type-icon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#273448;margin-right:10px}.pill{padding:4px 8px;border-radius:20px;font-size:11px;background:#283246;color:#c4cede}.actions button{border:0;background:transparent;color:var(--muted);padding:5px}.actions button:hover{color:var(--red)}
+.primary{border:0;border-radius:10px;background:var(--purple);color:#fff;padding:10px 15px;font-weight:650;box-shadow:0 7px 18px #7565f533}.primary:hover{background:#8578ff}.secondary{border:1px solid var(--line);background:#20283a;color:#e7ebf4;border-radius:10px;padding:9px 13px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.toolbar-left{display:flex;gap:8px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}.field input,.field select{width:100%;background:#151c29;color:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}.field input:focus,.field select:focus{border-color:var(--purple)}
+.empty{text-align:center;padding:35px 10px;color:var(--muted)}.empty-icon{font-size:28px;margin-bottom:8px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#05070bcc;z-index:10;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{width:min(480px,100%);background:#1b2231;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{font-size:19px;margin:0}.close{background:transparent;border:0;color:var(--muted);font-size:23px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.toast{position:fixed;bottom:22px;right:22px;background:#263448;border:1px solid #3d4c64;padding:12px 17px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:20}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{padding:13px 16px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:17px}.sidebar-note{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.nav .ico{display:none}main{padding-top:22px}.grid-two{grid-template-columns:1fr}}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.balance{grid-column:1/-1}.card{padding:16px}.amount{font-size:23px}.balance .amount{font-size:30px}.topbar h1{font-size:23px}.profile span{display:none}.donut-wrap{gap:15px}.donut{width:120px;height:120px}.donut:after{inset:21px}.chart{gap:6px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">₸</div><span>MY FINANCE</span></div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard"><span class="ico">▦</span>Обзор</button>
+    <button data-page="transactions"><span class="ico">↕</span>Операции</button>
+    <button data-page="analytics"><span class="ico">▥</span>Аналитика</button>
+    <button data-page="budget"><span class="ico">◎</span>Бюджет</button>
+  </nav>
+  <div class="sidebar-note"><strong>Ваши финансы под контролем</strong>Записывайте операции регулярно, чтобы видеть полную картину расходов и доходов.</div>
+</aside>
+<main>
+  <header class="topbar">
+    <div><div class="eyebrow" id="todayLabel">Личный финансовый кабинет</div><h1 id="pageTitle">Обзор</h1></div>
+    <div class="profile"><div class="avatar">М</div><span>Мой аккаунт</span></div>
+  </header>
+
+  <section class="page active" id="dashboard">
+    <div class="cards">
+      <div class="card balance"><div class="card-label">◉ Общий баланс</div><div class="amount" id="balance">0 ₸</div><div class="sub">Доходы минус расходы</div></div>
+      <div class="card"><div class="card-label"><i class="dot" style="background:var(--green)"></i>Всего доходов</div><div class="amount green" id="income">0 ₸</div><div class="sub">За всё время</div></div>
+      <div class="card"><div class="card-label"><i class="dot" style="background:var(--red)"></i>Всего расходов</div><div class="amount red" id="expense">0 ₸</div><div class="sub">За всё время</div></div>
+    </div>
+    <div class="grid-two">
+      <div class="card">
+        <div class="section-head"><h2>Доходы и расходы</h2><select class="select" id="chartPeriod"><option value="6">Последние 6 месяцев</option><option value="12">Последние 12 месяцев</option></select></div>
+        <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Доходы</span><span><i class="dot" style="background:var(--red)"></i>Расходы</span></div>
+        <div class="chart" id="monthlyChart"></div>
+      </div>
+      <div class="card">
+        <div class="section-head"><h2>Расходы по категориям</h2><span class="muted" style="font-size:12px">Всего</span></div>
+        <div class="donut-wrap"><div class="donut" id="donut"><div class="donut-center"><strong id="donutTotal">0 ₸</strong>расходы</div></div><div class="category-list" id="categoryLegend"></div></div>
+      </div>
+    </div>
+    <div class="card transactions">
+      <div class="section-head"><h2>Последние операции</h2><button class="secondary" onclick="navigate('transactions')">Все операции →</button></div>
+      <div class="table-wrap"><table><thead><tr><th>ОПЕРАЦИЯ</th><th>КАТЕГОРИЯ</th><th>ДАТА</th><th>СУММА</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="page" id="transactions">
+    <div class="toolbar"><div class="toolbar-left"><select class="select" id="typeFilter"><option value="all">Все операции</option><option value="income">Только доходы</option><option value="expense">Только расходы</option></select><input class="select" type="month" id="monthFilter" aria-label="Фильтр по месяцу"></div><button class="primary" onclick="openModal()">＋ Добавить операцию</button></div>
+    <div class="card"><div class="table-wrap"><table><thead><tr><th>ОПЕРАЦИЯ</th><th>КАТЕГОРИЯ</th><th>ДАТА</th><th>СУММА</th><th></th></tr></thead><tbody id="allRows"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="analytics">
+    <div class="cards">
+      <div class="card"><div class="card-label">Средний доход</div><div class="amount green" id="avgIncome">0 ₸</div><div class="sub">На основе записанных операций</div></div>
+      <div class="card"><div class="card-label">Средний расход</div><div class="amount red" id="avgExpense">0 ₸</div><div class="sub">На основе записанных операций</div></div>
+      <div class="card"><div class="card-label">Остаток</div><div class="amount" id="netResult">0 ₸</div><div class="sub">Доходы − расходы</div></div>
+    </div>
+    <div class="card"><div class="section-head"><h2>Структура расходов</h2><span class="muted" style="font-size:12px">По категориям</span></div><div id="analyticsCategories"></div></div>
+  </section>
+
+  <section class="page" id="budget">
+    <div class="card" style="max-width:650px">
+      <div class="section-head"><h2>Месячный бюджет</h2><span class="pill" id="budgetMonth"></span></div>
+      <p class="muted" style="font-size:13px">Установите лимит расходов на месяц и следите за его использованием.</p>
+      <div class="field"><label for="budgetInput">Лимит на месяц (₸)</label><input id="budgetInput" type="number" min="0" placeholder="Например, 200000"></div>
+      <button class="primary" style="margin-top:13px" onclick="saveBudget()">Сохранить бюджет</button>
+      <div style="margin-top:25px"><div class="section-head"><h2>Использовано в этом месяце</h2><strong id="budgetUsed">0 ₸</strong></div><div style="height:10px;background:#30394c;border-radius:20px;overflow:hidden"><div id="budgetBar" style="height:100%;width:0;background:linear-gradient(90deg,#7565f5,#a49aff);border-radius:20px"></div></div><p class="muted" id="budgetStatus" style="font-size:12px;margin-top:10px">Установите лимит, чтобы отслеживать бюджет.</p></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal">
+  <div class="modal-head"><h2 id="modalTitle">Новая операция</h2><button class="close" onclick="closeModal()" aria-label="Закрыть">×</button></div>
+  <form id="transactionForm">
+   <div class="form-grid">
+    <div class="field"><label for="txType">Тип операции</label><select id="txType"><option value="expense">Расход</option><option value="income">Доход</option></select></div>
+    <div class="field"><label for="txAmount">Сумма (₸)</label><input id="txAmount" type="number" min="1" step="1" required placeholder="15000"></div>
+    <div class="field"><label for="txCategory">Категория</label><select id="txCategory"></select></div>
+    <div class="field"><label for="txDate">Дата</label><input id="txDate" type="date" required></div>
+    <div class="field full"><label for="txNote">Описание</label><input id="txNote" maxlength="80" placeholder="Например, покупка продуктов"></div>
+   </div>
+   <div class="modal-actions"><button type="button" class="secondary" onclick="closeModal()">Отмена</button><button type="submit" class="primary">Сохранить</button></div>
+  </form>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='myFinanceTransactions_v1', BUDGET_KEY='myFinanceBudget_v1';
+const incomeCats=['Зарплата','Бизнес','Инвестиции','Подарок','Другое'];
+const expenseCats=['Продукты','Транспорт','Жильё','Развлечения','Здоровье','Покупки','Коммунальные услуги','Образование','Другое'];
+const colors=['#7565f5','#4ade80','#f59e0b','#fb7185','#64748b','#38bdf8','#c084fc','#f97316','#a3e635'];
+let transactions=load(), budget=Number(localStorage.getItem(BUDGET_KEY)||0), editingId=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(transactions))}
+function fmt(n){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' ₸'}
+function dateStr(d){return new Date(d+'T00:00:00').toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'})}
+function monthKey(d){return d.slice(0,7)}
+function sum(type,arr=transactions){return arr.filter(t=>t.type===type).reduce((s,t)=>s+Number(t.amount),0)}
+function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2400)}
+function navigate(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('pageTitle').textContent=({dashboard:'Обзор',transactions:'Операции',analytics:'Аналитика',budget:'Бюджет'})[page];render();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+function updateCategoryOptions(){let type=document.getElementById('txType').value;let cats=type==='income'?incomeCats:expenseCats;document.getElementById('txCategory').innerHTML=cats.map(c=>`<option>${c}</option>`).join('')}
+document.getElementById('txType').addEventListener('change',updateCategoryOptions);
+function openModal(id=null){editingId=id;let t=transactions.find(x=>x.id===id);document.getElementById('modalTitle').textContent=t?'Изменить операцию':'Новая операция';document.getElementById('txType').value=t?.type||'expense';updateCategoryOptions();document.getElementById('txAmount').value=t?.amount||'';document.getElementById('txCategory').value=t?.category||expenseCats[0];document.getElementById('txDate').value=t?.date||new Date().toISOString().slice(0,10);document.getElementById('txNote').value=t?.note||'';document.getElementById('modalBackdrop').classList.add('open');setTimeout(()=>document.getElementById('txAmount').focus(),50)}
+function closeModal(){document.getElementById('modalBackdrop').classList.remove('open')}
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.getElementById('transactionForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(document.getElementById('txAmount').value);if(!Number.isFinite(amount)||amount<=0){toast('Введите корректную сумму');return}let item={id:editingId||crypto.randomUUID(),type:document.getElementById('txType').value,amount,category:document.getElementById('txCategory').value,date:document.getElementById('txDate').value,note:document.getElementById('txNote').value.trim()||document.getElementById('txCategory').value};if(editingId)transactions=transactions.map(t=>t.id===editingId?item:t);else transactions.push(item);persist();closeModal();render();toast(editingId?'Операция обновлена':'Операция добавлена')});
+function deleteTx(id){if(!confirm('Удалить эту операцию?'))return;transactions=transactions.filter(t=>t.id!==id);persist();render();toast('Операция удалена')}
+function rowHTML(t,withActions=false){let income=t.type==='income';return `<tr><td><span class="type-icon">${income?'↙':'↗'}</span><strong>${escapeHTML(t.note)}</strong></td><td><span class="pill">${escapeHTML(t.category)}</span></td><td>${dateStr(t.date)}</td><td class="${income?'green':'red'}" style="font-weight:700">${income?'+':'−'}${fmt(t.amount)}</td>${withActions?`<td class="actions"><button title="Редактировать" onclick="openModal('${t.id}')">✎</button><button title="Удалить" onclick="deleteTx('${t.id}')">×</button></td>`:''}</tr>`}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderRows(){let recent=[...transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);document.getElementById('recentRows').innerHTML=recent.length?recent.map(t=>rowHTML(t)).join(''):`<tr><td colspan="4"><div class="empty"><div class="empty-icon">🧾</div>Операций пока нет. Добавьте первую запись.</div></td></tr>`;
+let type=document.getElementById('typeFilter').value,month=document.getElementById('monthFilter').value;let all=[...transactions].filter(t=>(type==='all'||t.type===type)&&(!month||monthKey(t.date)===month)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('allRows').innerHTML=all.length?all.map(t=>rowHTML(t,true)).join(''):`<tr><td colspan="5"><div class="empty">Ничего не найдено</div></td></tr>`}
+function renderChart(){let count=Number(document.getElementById('chartPeriod').value),now=new Date(),months=[];for(let i=count-1;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);let key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key,label:d.toLocaleDateString('ru-RU',{month:'short'}),inc:sum('income',transactions.filter(t=>monthKey(t.date)===key)),out:sum('expense',transactions.filter(t=>monthKey(t.date)===key))})}let max=Math.max(1,...months.flatMap(m=>[m.inc,m.out]));document.getElementById('monthlyChart').innerHTML=months.map(m=>`<div class="bar-group"><div class="bars"><div class="bar in" title="Доходы: ${fmt(m.inc)}" style="height:${Math.max(m.inc?3:0,m.inc/max*100)}%"></div><div class="bar out" title="Расходы: ${fmt(m.out)}" style="height:${Math.max(m.out?3:0,m.out/max*100)}%"></div></div><div class="bar-label">${m.label}</div></div>`).join('')}
+function renderCategories(){let expenses=transactions.filter(t=>t.type==='expense'),total=sum('expense'),by={};expenses.forEach(t=>by[t.category]=(by[t.category]||0)+Number(t.amount));let entries=Object.entries(by).sort((a,b)=>b[1]-a[1]);let acc=0,segments=entries.map(([name,val],i)=>{let start=acc;acc+=total?val/total*100:0;return `${colors[i%colors.length]} ${start}% ${acc}%`});document.getElementById('donut').style.background=entries.length?`conic-gradient(${segments.join(',')})`:'conic-gradient(#30394c 0 100%)';document.getElementById('donutTotal').textContent=fmt(total);document.getElementById('categoryLegend').innerHTML=entries.length?entries.slice(0,5).map(([n,v],i)=>`<div class="cat-row"><span class="cat-name"><i class="cat-dot" style="background:${colors[i%colors.length]}"></i>${escapeHTML(n)}</span><strong>${Math.round(v/total*100)}%</strong></div>`).join(''):'<span class="muted" style="font-size:12px">Нет расходов</span>';document.getElementById('analyticsCategories').innerHTML=entries.length?entries.map(([n,v],i)=>`<div style="margin:15px 0"><div class="cat-row"><span class="cat-name"><i class="cat-dot" style="background:${colors[i%colors.length]}"></i>${escapeHTML(n)}</span><strong>${fmt(v)} · ${Math.round(v/total*100)}%</strong></div><div style="height:7px;background:#30394c;border-radius:9px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${v/total*100}%;background:${colors[i%colors.length]};border-radius:9px"></div></div></div>`).join(''):'<div class="empty">Добавьте расходы, чтобы увидеть аналитику.</div>'}
+function renderBudget(){let now=new Date(),key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),spent=sum('expense',transactions.filter(t=>monthKey(t.date)===key)),pct=budget?spent/budget*100:0;document.getElementById('budgetMonth').textContent=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});document.getElementById('budgetInput').value=budget||'';document.getElementById('budgetUsed').textContent=fmt(spent)+(budget?' / '+fmt(budget):'');document.getElementById('budgetBar').style.width=Math.min(100,pct)+'%';document.getElementById('budgetBar').style.background=pct>100?'var(--red)':'linear-gradient(90deg,#7565f5,#a49aff)';document.getElementById('budgetStatus').textContent=budget?(pct>100?'Лимит превышен на '+fmt(spent-budget):'Осталось '+fmt(budget-spent)+' ('+Math.max(0,Math.round(100-pct))+'%)'):'Установите лимит, чтобы отслеживать бюджет.'}
+function saveBudget(){let v=Number(document.getElementById('budgetInput').value);if(!Number.isFinite(v)||v<0){toast('Введите корректный лимит');return}budget=v;localStorage.setItem(BUDGET_KEY,String(v));renderBudget();toast('Бюджет сохранён')}
+function render(){let inc=sum('income'),out=sum('expense');document.getElementById('balance').textContent=fmt(inc-out);document.getElementById('income').textContent=fmt(inc);document.getElementById('expense').textContent=fmt(out);let ic=transactions.filter(t=>t.type==='income').length,ec=transactions.filter(t=>t.type==='expense').length;document.getElementById('avgIncome').textContent=fmt(ic?inc/ic:0);document.getElementById('avgExpense').textContent=fmt(ec?out/ec:0);document.getElementById('netResult').textContent=fmt(inc-out);renderRows();renderChart();renderCategories();renderBudget()}
+document.getElementById('typeFilter').addEventListener('change',renderRows);document.getElementById('monthFilter').addEventListener('change',renderRows);document.getElementById('chartPeriod').addEventListener('change',renderChart);
+document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+updateCategoryOptions();render();
+</script>
+</body>
+</html>
